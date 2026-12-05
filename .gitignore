@@ -1,0 +1,9 @@
+# Ignorer un fichier spécifique
+dossier/gros_fichier.zip
+
+# Ignorer tous les fichiers d'un certain type
+*.mp4
+*.mp3
+
+# Ignorer un dossier complet
+data/
