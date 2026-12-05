@@ -311,7 +311,10 @@ La courbe de position et de vitesse est **identique** au *Parabolic Blending* à
 ### B. Formules officielles du BCB
 $$\boxed{T_s = \frac{v_{\max}}{a_{\max}}} \qquad \text{et} \qquad v_{\max}(T - T_s) = L \implies \boxed{T = \frac{L}{v_{\max}} + T_s = \frac{L\,a_{\max} + v_{\max}^2}{a_{\max}\,v_{\max}}}$$
 
-*(Condition physique pour avoir un vrai palier « Coast » : $T \ge 2T_s \iff L \ge \dfrac{v_{\max}^2}{a_{\max}}$. Sinon le profil devient triangulaire « Bang-Bang » sans croisière).*
+**Distance minimale $L_{\min}$ pour avoir une phase « Coast »** *(cas limite $T = 2T_s$, où le robot atteint tout juste $v_{\max}$ avant de freiner)* :
+$$\boxed{L_{\min} = v_{\max} T_s = \frac{v_{\max}^2}{a_{\max}}}$$
+- Si **$L \ge L_{\min}$** (équivalent à $T \ge 2T_s$) : le profil trapézoïdal **Bang-Coast-Bang** est valide (la phase Coast dure $T - 2T_s$).
+- Si **$L < L_{\min}$** (équivalent à $T < 2T_s$) : la distance est trop courte pour atteindre $v_{\max}$ ; il n'y a plus de phase Coast, le profil de vitesse devient **triangulaire** (*Bang-Bang* pur).
 
 **Équations de position $\sigma(t)$** (en partant de $\sigma(0) = 0, \dot{\sigma}(0) = 0$) :
 $$\sigma(t) = \begin{cases} \dfrac{a_{\max} t^2}{2}, & t \in [0, T_s] \\[10pt] v_{\max} t - \dfrac{v_{\max}^2}{2 a_{\max}}, & t \in [T_s, T - T_s] \\[10pt] -\dfrac{a_{\max}(t - T)^2}{2} + v_{\max} T - \dfrac{v_{\max}^2}{a_{\max}}, & t \in [T - T_s, T] \end{cases}$$
@@ -336,5 +339,5 @@ $$\sigma(t) = \begin{cases} \dfrac{a_{\max} t^2}{2}, & t \in [0, T_s] \\[10pt] v
 - **2 polynômes :** poser $\tau = t - t_1$ sur le 2ème segment ; si bloqué au milieu, **partir de la fin** !
 - **Parabolic Blending (3 phases) :** $t_b = \dfrac{q_0 - q_f + \omega t_f}{\omega} = t_f - \dfrac{q_f - q_0}{\omega}$, valide ssi **$0 < t_b \le t_f/2$**.
 - **Parabolic Blending (2 phases sans freinage) :** regarder la figure ! Ne pas utiliser la formule à 3 phases, écrire $x_1(t)$ et $x_2(t)$ avec raccord en $t_b$.
-- **BCB :** $T_s = \dfrac{v_{\max}}{a_{\max}}$ et $T = \dfrac{L\,a_{\max} + v_{\max}^2}{a_{\max}\,v_{\max}}$.
+- **BCB :** $T_s = \dfrac{v_{\max}}{a_{\max}}$, $T = \dfrac{L\,a_{\max} + v_{\max}^2}{a_{\max}\,v_{\max}}$, et distance minimale pour la phase Coast : **$L_{\min} = \dfrac{v_{\max}^2}{a_{\max}}$** *(valide ssi $L \ge L_{\min} \iff T \ge 2T_s$)*.
 - **Rédaction :** toujours définir ses variables, montrer les dérivées, et conclure sur la faisabilité physique !
