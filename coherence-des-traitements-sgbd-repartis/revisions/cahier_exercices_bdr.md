@@ -339,6 +339,25 @@ Voici le contenu actuel des deux tables :
    - **MAIS PAS DE R2 sur `CamionsM` !** En effet, `energie ≠ 'Electrique'` ne garantit **pas** `energie = 'Hydrogene'` (il y a aussi Diesel, Essence...). On **DOIT GARDER** `σ_{energie='Hydrogene'}` au-dessus de `CamionsM` !
    - Par distributivité + disjonction sur la semi-jointure, `LivraisonsL ⋈ CamionsM = ∅` → on élimine `LivraisonsL` et on garde `LivraisonsM` *(et cette fois la jointure avec `σ_{energie='Hydrogene'}(CamionsM)` est **obligatoire**, car `LivraisonsM` contient aussi Diesel et Essence !)*.
 
+   **Arbre algébrique simplifié obtenu (`energie = 'Hydrogene'`) :**
+
+```text
+               Π_{contenu, poids}
+                       |
+        ⋈_{ColisL.numColis = LivraisonsM.numColis}
+              /                   \
+          ColisL              Π_{numColis}
+           (Lyon)                  |
+                        ⋈_{LivraisonsM.immat = CamionsM.immat}
+                             /               \
+                    Π_{numColis, immat}    Π_{immat}
+                             |                 |
+                        LivraisonsM     σ_{energie='Hydrogene'}
+                        (Marseille)            |
+                                           CamionsM
+                                          (Marseille)
+```
+
 ---
 
 ## Corrigé — Exercice 5
