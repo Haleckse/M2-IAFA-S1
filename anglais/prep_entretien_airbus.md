@@ -30,23 +30,26 @@
 
 ## 2. What are your strengths and weaknesses?
 
-### Strengths (2 concrete examples)
-1. **Turning complex data into clear, visual insights** *(Analytical + Visual communication)*
-   - *Idea:* Comfortable with Python & databases, and I care about making dashboards intuitive so non-technical people can act on them.
-   - *Example:* During my M1 internship at **LAAS-CNRS** (or university projects), translating technical/optimization results into clear visuals/metrics.
-2. **Adaptability & teamwork under pressure**
-   - *Idea:* I stay calm when thrown into new situations and I rely on good communication with my team.
-   - *Example:* Stepping up to manage a restaurant team on short notice during my summer job (without spoiling the full STAR story, or briefly referencing it).
+### Strengths (2 classic strengths + concrete examples)
+1. **Analytical mindset & problem-solving** *(esprit analytique)*
+   - *Idea:* I enjoy breaking down complex problems into clear, logical steps and using data to find concrete solutions.
+   - *Example:* During my M1 internship at **LAAS-CNRS** in operations research, I had to analyze complex data in Python to understand what was happening and propose clear insights.
+2. **Teamwork & adaptability** *(esprit d'équipe et adaptabilité)*
+   - *Idea:* I work well with different profiles, communicate clearly, and adapt quickly when priorities change.
+   - *Example:* During group projects in my Master's at Paul Sabatier (splitting tasks between database work, Python code, and dashboards) as well as in my student jobs.
 
-### Weakness (1 realistic point + how you manage it)
-- **Detail-oriented / spending too much time polishing visuals**
-  - *Idea:* Because I love making dashboards look clean and aesthetic, I sometimes spend too much time tweaking minor visual details.
-  - *How I improve:* I now set **timeboxes** and prioritize **functionality and business impact first** (getting feedback early before perfecting the design).
+### Weaknesses (choose 1 or 2 classic points + how you improve)
+1. **Public speaking in front of large groups** *(prise de parole en public)*
+   - *Example:* Earlier in my studies, I used to feel quite nervous when presenting group projects in front of a big audience.
+   - *How I improve:* I now prepare structured visual support (clean charts/dashboards) and rehearse beforehand, which makes me much more confident and clear.
+2. **Perfectionism / spending too much time on details** *(perfectionnisme)*
+   - *Example:* When building a report or a dashboard, I can sometimes spend too long refining small details instead of moving on to the next task.
+   - *How I improve:* I set clear priorities and time limits, focusing on delivering a solid result first and getting feedback before polishing.
 
 **Useful phrases:**
 - *"One of my main strengths is..."* / *"To give you a concrete example..."*
-- *"On the other hand, something I'm actively working on is..."*
-- *"To overcome this, I started..."*
+- *"On the other hand, one area I'm still working on is..."*
+- *"To improve this, I started..."*
 
 ---
 
