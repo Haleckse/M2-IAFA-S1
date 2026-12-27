@@ -13,7 +13,7 @@
 
 5. Reimers, N., et Gurevych, I. (2019). *Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks*. Proceedings of EMNLP-IJCNLP 2019.
 6. Karpukhin, V., Oguz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., et Yih, W. (2020). *Dense Passage Retrieval for Open-Domain Question Answering*. Proceedings of EMNLP 2020.
-7. Norme **EN 9100:2018** (équivalent européen d'AS9100D). *Systèmes de management de la qualité : exigences pour les organismes de l'aéronautique, l'espace et la défense*.
+7. Norme EN 9100:2018 (équivalent européen d'AS9100D). *Systèmes de management de la qualité : exigences pour les organismes de l'aéronautique, l'espace et la défense*.
 
 ### Documentation technique et documents de référence
 
@@ -34,14 +34,16 @@
 | DO | Directive Owner |
 | EN9100 | Norme européenne de management de la qualité (aéronautique, espace et défense) |
 | FoRO | Field of Requirement Owner |
-| GAS | Google Apps Script |
 | IAFA | Intelligence Artificielle : Fondements et Applications (Master 2, Université de Toulouse) |
 | ITSM | IT Service Management |
-| LLM | Large Language Model (grand modèle de langage) |
+| LLM | Grand modèle de langage |
 | MPO / PO | Major Process Owner / Process Owner |
-| NLP | Natural Language Processing (traitement automatique du langage) |
+| NLP | Traitement automatique du langage |
 | PMT / POM | Process Management Team / Process Operational Manager |
-| RAG | Retrieval-Augmented Generation (génération augmentée par récupération) |
-| RBAC | Role-Based Access Control (contrôle d'accès basé sur les rôles) |
+| RAG | Génération augmentée par récupération |
 | SPA | Single Page Application |
-| UAT | User Acceptance Tests (tests d'acceptation utilisateur) |
+| UAT | Tests d'acceptation utilisateur |
+
+## 7.3. Note sur l'utilisation de l'intelligence artificielle
+
+La rédaction de ce rapport ayant été effectuée depuis le poste professionnel mis à disposition par Airbus Defence and Space, la plateforme d'intelligence artificielle locale de l'entreprise, DAISEI, a été utilisée comme aide ponctuelle pour reformuler certaines phrases, améliorer la clarté de certains passages et corriger les fautes d'orthographe et de grammaire. L'usage de cette solution hébergée en interne a également permis de respecter les règles de confidentialité de l'entreprise. L'ensemble des travaux présentés, des expérimentations menées, des choix techniques ainsi que la relecture finale du document relèvent entièrement de l'auteur.

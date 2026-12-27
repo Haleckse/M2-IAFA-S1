@@ -255,3 +255,74 @@ On applique directement les 3 formules de l'étape M :
   $$\sigma_1^2 = \frac{0.8(0 - 2)^2 + 0.2(10 - 2)^2}{1.0} = 3.2 + 12.8 = \mathbf{16}, \qquad \sigma_2^2 = \frac{0.2(0 - 8)^2 + 0.8(10 - 8)^2}{1.0} = \mathbf{16}$$
 
 *(Pour un HMM, c'est exactement le même principe — appelé **Baum-Welch** — où l'étape E utilise **Forward-Backward** pour calculer les pourcentages « soft » et l'étape M met à jour $\boldsymbol{\pi}, A, B$.)*
+
+---
+
+## 📝 Modèles de rédaction type examen *(à recopier et remplir sur ta copie)*
+
+Remplace simplement les `[...]` par les noms et les nombres de ton nouvel énoncé !
+
+### Modèle A — Graphe + Matrices $A, B, \boldsymbol{\pi}$
+> On pose les états cachés $y_0 = [\dots]$, $y_1 = [\dots]$ et les observations $x_0 = [\dots]$, $x_1 = [\dots]$.
+>
+> *(Dessiner le graphe : cercles en haut avec boucles et flèches de transition ; rectangles en bas ; flèches d'émission de haut en bas.)*
+>
+> D'après la convention de l'énoncé ($a_{ij} = P(y_i \mid y_j)$ et $b_{ij} = P(x_i \mid y_j)$, donc **chaque colonne somme à 1** *(ou chaque ligne si $P(y_j \mid y_i)$)*) :
+> $$A = \begin{pmatrix} [\dots] & [\dots] \\ [\dots] & [\dots] \end{pmatrix}, \qquad B = \begin{pmatrix} [\dots] & [\dots] \\ [\dots] & [\dots] \end{pmatrix}, \qquad \boldsymbol{\pi} = \big[[\dots],\; [\dots]\big]$$
+
+### Modèle B — Distribution stationnaire $\boldsymbol{\pi}$
+> La distribution stationnaire vérifie le système :
+> $$\begin{cases} P(y_0) = P(y_0 \mid y_0)\,P(y_0) + P(y_0 \mid y_1)\,P(y_1) & (L_1) \\ P(y_0) + P(y_1) = 1 & (L_2) \end{cases}$$
+> - D'après $(L_1)$ : $\big(1 - P(y_0\mid y_0)\big)\,P(y_0) = P(y_0\mid y_1)\,P(y_1) \iff P(y_0) = \dfrac{[\dots]}{[\dots]}\,P(y_1)$ *(garder la fraction exacte !)*.
+> - En remplaçant dans $(L_2)$ : $\left(\dfrac{[\dots]}{[\dots]} + 1\right) P(y_1) = 1 \iff P(y_1) = [\dots]$, puis $P(y_0) = 1 - P(y_1) = [\dots]$.
+> - **Conclusion** : $\boldsymbol{\pi} = \big[P(y_0),\; P(y_1)\big] = \big[[\dots],\; [\dots]\big]$ *(vérifier que la somme vaut bien $1$ !)*.
+
+### Modèle C — Nombre de séquences & Proba $P(O \mid S)$ ou $P(O, S)$
+> - **Nombre de séquences** : il y a $N = [\dots]$ états possibles à chacun des $T = [\dots]$ instants, soit $N^T = [\dots]^{[\dots]} = [\dots]$ séquences d'états possibles *(toutes les probas étant non nulles)*.
+> - **Proba sachant les états** : par indépendance conditionnelle des observations, $P(O \mid S) = P(O^0 \mid S^0) \times P(O^1 \mid S^1) \times \dots \times P(O^{T-1} \mid S^{T-1})$.
+> - **Proba jointe** : $P(O, S) = \pi_{S^0} \cdot P(O^0 \mid S^0) \cdot P(S^1 \mid S^0) \cdot P(O^1 \mid S^1) \cdots P(S^{T-1} \mid S^{T-2}) \cdot P(O^{T-1} \mid S^{T-1}) = [\dots]$.
+
+### Modèle D — Algorithme Forward *(calcul de $P(O)$)*
+> On applique l'algorithme Forward sur $O = (O^0, O^1, O^2)$ :
+> - **Initialisation ($t = 0$, $O^0 = [\dots]$)** :
+>   - $\alpha^0(y_0) = \pi_0 \cdot P(O^0 \mid y_0) = [\dots]$
+>   - $\alpha^0(y_1) = \pi_1 \cdot P(O^0 \mid y_1) = [\dots]$
+> - **Récurrence ($t = 1$, $O^1 = [\dots]$)** :
+>   - $\alpha^1(y_0) = P(O^1 \mid y_0)\big[\alpha^0(y_0)\,P(y_0\mid y_0) + \alpha^0(y_1)\,P(y_0\mid y_1)\big] = [\dots]$
+>   - $\alpha^1(y_1) = P(O^1 \mid y_1)\big[\alpha^0(y_0)\,P(y_1\mid y_0) + \alpha^0(y_1)\,P(y_1\mid y_1)\big] = [\dots]$
+> - *(Même chose pour $t = 2$, $O^2 = [\dots]$.)*
+> - **Tableau récapitulatif des $\alpha$** *(lignes = $y_0, y_1$ ; colonnes = $t=0, 1, 2$)* :
+>
+> | État | $t=0$ ($O^0$) | $t=1$ ($O^1$) | $t=2$ ($O^2$) |
+> | :--- | :-: | :-: | :-: |
+> | $y_0$ | $[\dots]$ | $[\dots]$ | $[\dots]$ |
+> | $y_1$ | $[\dots]$ | $[\dots]$ | $[\dots]$ |
+>
+> - **Terminaison** : $P(O) = \alpha^2(y_0) + \alpha^2(y_1) = [\dots]$.
+
+### Modèle E — Algorithme de Viterbi *(meilleur chemin + score)*
+> On applique l'algorithme de Viterbi sur $O = (O^0, O^1, O^2)$ :
+> - **Initialisation ($t = 0$, $O^0 = [\dots]$)** :
+>   - $\delta^0(y_0) = \pi_0 \cdot P(O^0 \mid y_0) = [\dots]$
+>   - $\delta^0(y_1) = \pi_1 \cdot P(O^0 \mid y_1) = [\dots]$
+> - **Récurrence ($t = 1$, $O^1 = [\dots]$)** :
+>   - $\delta^1(y_0) = P(O^1 \mid y_0)\max\big(\delta^0(y_0)\,P(y_0\mid y_0),\; \delta^0(y_1)\,P(y_0\mid y_1)\big) = [\dots]$, $\quad \text{bp}^1(y_0) = [\dots]$
+>   - $\delta^1(y_1) = P(O^1 \mid y_1)\max\big(\delta^0(y_0)\,P(y_1\mid y_0),\; \delta^0(y_1)\,P(y_1\mid y_1)\big) = [\dots]$, $\quad \text{bp}^1(y_1) = [\dots]$
+> - *(Même chose pour $t = 2$, $O^2 = [\dots]$.)*
+> - **Tableau récapitulatif** :
+>
+> | État | $t=0$ ($O^0$) | $t=1$ ($O^1$) | $t=2$ ($O^2$) |
+> | :--- | :-: | :-: | :-: |
+> | $y_0$ | $[\dots]$ | $[\dots]$ *(bp: $[\dots]$)* | $[\dots]$ *(bp: $[\dots]$)* |
+> | $y_1$ | $[\dots]$ | $[\dots]$ *(bp: $[\dots]$)* | $[\dots]$ *(bp: $[\dots]$)* |
+>
+> - **Terminaison & Backtracing** :
+>   - **Score Viterbi** : $P^*(O) = \max\big(\delta^2(y_0),\, \delta^2(y_1)\big) = [\dots]$.
+>   - Dernier état optimal : $S_*^2 = [\dots]$ ; puis $S_*^1 = \text{bp}^2(S_*^2) = [\dots]$ ; puis $S_*^0 = \text{bp}^1(S_*^1) = [\dots]$.
+>   - **Conclusion** : la meilleure séquence d'états est **$(S_*^0, S_*^1, S_*^2)$** avec un score Viterbi de **$[\dots]$**.  
+>   *(Au brouillon, faire la vérif magique : $\pi_{S_*^0} P(O^0\mid S_*^0) P(S_*^1\mid S_*^0) \cdots = P^*(O)$ !)*
+
+### Modèle F — Backward + Décodage a posteriori
+> - **Backward (de droite à gauche)** : $\beta^2(y_0) = \beta^2(y_1) = 1$, puis pour $t = 1$ et $t = 0$ : $\beta^t(y_i) = \sum_j P(y_j\mid y_i)\,P(O^{t+1}\mid y_j)\,\beta^{t+1}(y_j)$.
+> - **Décodage a posteriori** : on remplit le tableau des produits $\alpha^t(y_i)\,\beta^t(y_i)$ *(contrôle : chaque colonne somme à $P(O)$)* et on choisit dans chaque colonne $t$ l'état $S_*^t = \arg\max_i \alpha^t(y_i)\,\beta^t(y_i)$.
+> - **Conclusion** : la séquence obtenue par décodage a posteriori est $(S_*^0, S_*^1, S_*^2)$.

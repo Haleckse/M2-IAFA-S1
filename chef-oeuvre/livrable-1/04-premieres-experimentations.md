@@ -6,7 +6,7 @@ Cette section présente ce qui a déjà été réalisé au premier semestre, les
 
 ### 4.1.1. Architecture et modèle de données implémentés
 
-Le prototype **BMS Support** tourne entièrement sur Google Workspace, sans serveur externe. Le code est développé en local puis synchronisé avec Google Apps Script (moteur V8) grâce à l'outil `clasp`.
+Le prototype BMS Support tourne entièrement sur Google Workspace, sans serveur externe. Le code est développé en local puis synchronisé avec Google Apps Script (moteur V8) grâce à l'outil `clasp`.
 
 ```mermaid
 flowchart LR
@@ -52,25 +52,29 @@ Les données sont stockées dans un Google Sheet composé de cinq onglets créé
 
 L'application reconnaît automatiquement l'utilisateur grâce à son adresse Google Workspace (`Session.getActiveUser().getEmail()`) et affiche la vue adaptée à son profil :
 
-1. **Portail Demandeur (*Requester Portal*) :** un demandeur ne voit que ses propres tickets (le filtrage est fait côté serveur). Il peut ouvrir un ticket, glisser-déposer jusqu'à cinq fichiers de 5 Mo maximum (envoyés un par un en Base64 avec une barre de progression), consulter l'historique en lecture seule et recevoir des emails automatiques à la création et à chaque changement de statut.
-2. **Espace Administrateur (*BMS Administrator*) :** il donne accès à quatre vues. Le **Kanban** permet de déplacer les cartes à la souris avec une mise à jour instantanée à l'écran (et annulation automatique si la sauvegarde échoue) et propose huit filtres (recherche texte, type, administrateur, criticité, priorité, `Action_Level`, `Cluster` et `Sub-Cluster`). Le **Dashboard** affiche six indicateurs temps réel (dont le nombre de tickets `L1` et `L2` ouverts et le temps moyen de résolution) ainsi que trois graphiques Chart.js. L'onglet **Directory** liste les administrateurs avec une recherche insensible aux accents et un lien direct vers leurs tickets ouverts. Enfin, le bouton **Requester View** permet à un administrateur de voir l'écran tel qu'un demandeur le voit.
-3. **Fiabilité de l'application :** côté navigateur, des compteurs de requêtes (`historyRequestSeq` et `attachmentsRequestSeq`) empêchent qu'une réponse réseau lente d'un premier ticket vienne écraser la fenêtre d'un autre ticket ouvert juste après. Côté serveur, le nombre de pièces jointes par ticket est calculé en une seule lecture globale pour éviter de multiplier les appels à Sheets, et l'envoi d'email vérifie d'abord le quota disponible dans un bloc sécurisé afin qu'une erreur d'envoi ne bloque jamais la sauvegarde d'un ticket.
+<u>Portail Demandeur :</u> un demandeur ne voit que ses propres tickets (le filtrage est fait côté serveur). Il peut ouvrir un ticket, glisser-déposer jusqu'à cinq fichiers de 5 Mo maximum (envoyés un par un en Base64 avec une barre de progression), consulter l'historique en lecture seule et recevoir des emails automatiques à la création et à chaque changement de statut.
+
+<u>Espace Administrateur :</u> il donne accès à quatre vues. Le Kanban permet de déplacer les cartes à la souris avec une mise à jour instantanée à l'écran (et annulation automatique si la sauvegarde échoue) et propose huit filtres (recherche texte, type, administrateur, criticité, priorité, `Action_Level`, `Cluster` et `Sub_Cluster`). Le Dashboard affiche six indicateurs temps réel (dont le nombre de tickets `L1` et `L2` ouverts et le temps moyen de résolution) ainsi que trois graphiques Chart.js. L'onglet Directory liste les administrateurs avec une recherche insensible aux accents et un lien direct vers leurs tickets ouverts. Enfin, le bouton Requester View permet à un administrateur de voir l'écran tel qu'un demandeur le voit.
+
+<u>Fiabilité de l'application :</u> côté navigateur, des compteurs de requêtes (`historyRequestSeq` et `attachmentsRequestSeq`) empêchent qu'une réponse réseau lente d'un premier ticket vienne écraser la fenêtre d'un autre ticket ouvert juste après. Côté serveur, le nombre de pièces jointes par ticket est calculé en une seule lecture globale pour éviter de multiplier les appels à Sheets, et l'envoi d'email vérifie d'abord le quota disponible dans un bloc sécurisé afin qu'une erreur d'envoi ne bloque jamais la sauvegarde d'un ticket.
 
 ### 4.1.3. Campagne d'UAT en cours, limites constatées et suite vers la production
 
-À ce jour, le prototype BMS Support est entré en phase d'**UAT (*User Acceptance Tests*)**. Un groupe échantillonné d'utilisateurs a été constitué des deux côtés, regroupant à la fois des demandeurs (*Requesters*) et des administrateurs (*BMS Administrators*), afin de tester l'application dans des conditions proches de l'usage réel. Les participants peuvent remonter des anomalies (*findings*) ainsi que des axes d'amélioration. L'objectif principal de cette étape est de dé-risquer le projet au maximum et de vérifier qu'il n'existe aucun frein majeur avant d'aller plus loin.
+À ce jour, le prototype BMS Support est entré en phase d'UAT. Un groupe échantillonné d'utilisateurs a été constitué des deux côtés, regroupant à la fois des demandeurs et des administrateurs, afin de tester l'application dans des conditions proches de l'usage réel. Les participants peuvent remonter des anomalies ainsi que des axes d'amélioration. L'objectif principal de cette étape est de dé-risquer le projet au maximum et de vérifier qu'il n'existe aucun frein majeur avant d'aller plus loin.
 
 En parallèle de ces tests utilisateurs, l'étude des limites de Google Workspace a mis en évidence trois points techniques à anticiper :
 
-1. **Quotas Google Workspace :** `MailApp` est limité à 1 500 emails par jour en compte entreprise et Apps Script accepte au maximum 30 exécutions simultanées. C'est suffisant pour le volume du BMS Support, mais le cache de 5 minutes reste indispensable pour limiter la charge.
-2. **Taille du Google Sheet :** même si Sheets supporte jusqu'à 10 millions de cellules, le Kanban reste fluide jusqu'à environ 2 000 tickets actifs. Il faudra donc prévoir un archivage annuel des tickets résolus.
-3. **Suite après les UAT :** si les résultats des UAT sont concluants, la prochaine étape consistera à implémenter les retours jugés pertinents et à répondre à chaque auteur de *finding*, puis à mener des **tests fonctionnels** complets avant le passage en production (`access: DOMAIN` et dossier Drive partagé renseigné dans l'onglet `Config`).
+<u>Quotas Google Workspace :</u> `MailApp` est limité à 1 500 emails par jour en compte entreprise et Apps Script accepte au maximum 30 exécutions simultanées. C'est suffisant pour le volume du BMS Support, mais le cache de 5 minutes reste indispensable pour limiter la charge.
+
+<u>Taille du Google Sheet :</u> même si Sheets supporte jusqu'à 10 millions de cellules, le Kanban reste fluide jusqu'à environ 2 000 tickets actifs. Il faudra donc prévoir un archivage annuel des tickets résolus.
+
+<u>Suite après les UAT :</u> si les résultats des UAT sont concluants, la prochaine étape consistera à implémenter les retours jugés pertinents et à répondre à chaque auteur de retour, puis à mener des tests fonctionnels complets avant le passage en production (`access: DOMAIN` et dossier Drive partagé renseigné dans l'onglet `Config`).
 
 ## 4.2. Premiers tests avec l'API de DAISEI sous Apps Script (Mission 2)
 
-Sur la Mission 2, nous avons commencé à tester concrètement l'alternative aux *presets* manuels de la plateforme DAISEI. Au lieu de déposer les documents des six processus à la main dans l'interface web, un premier prototype d'interface a été réalisé avec **Google Apps Script** pour appeler directement **l'API de DAISEI**.
+Sur la Mission 2, nous avons commencé à tester concrètement l'alternative aux *presets* manuels de la plateforme DAISEI. Au lieu de déposer les documents des six processus à la main dans l'interface web, un premier prototype d'interface a été réalisé avec Google Apps Script pour appeler directement l'API de DAISEI.
 
-Ces premiers essais montrent que la connexion entre Apps Script et l'API de DAISEI fonctionne bien et que l'approche est **prometteuse**. Elle confirme qu'il est possible de s'affranchir du fonctionnement de la plateforme et de préparer le calcul direct de nos propres **embeddings**, ce qui simplifiera nettement la mise à jour des documents du BMS.
+Ces premiers essais montrent que la connexion entre Apps Script et l'API de DAISEI fonctionne bien et que l'approche est prometteuse. Elle confirme qu'il est possible de s'affranchir du fonctionnement de la plateforme et de préparer le calcul direct de nos propres embeddings, ce qui simplifiera nettement la mise à jour des documents du BMS.
 
 En revanche, les performances de cette solution n'ont pas encore été évaluées précisément (taux de bonnes réponses, hallucinations, qualité de recherche ou temps de réponse). Cette évaluation chiffrée et la mise en place complète des embeddings feront partie des priorités du second semestre.
 
@@ -78,13 +82,14 @@ En revanche, les performances de cette solution n'ont pas encore été évaluée
 
 Sur la Mission 3, les deux volets ont avancé en parallèle :
 
-1. **Volet BI :** une **première version (V1) de dashboard** a été conçue et proposée à l'équipe d'Audit Interne. Cette version sert de base de discussion et doit maintenant être affinée selon les retours (*feedbacks*) de l'équipe afin d'adapter plus précisément les graphiques à chaque rôle.
-2. **Volet IA :** le **pipeline automatisé d'analyse des constats (*findings*)** pour les associer aux chapitres de la norme EN9100 est **prêt**. Le seul blocage actuel vient de la **limite du nombre de requêtes** autorisées par notre clé API actuelle, ce qui empêche de faire tourner le pipeline sur tout l'historique d'audits. Pour débloquer la situation, une demande de clé API avec un quota plus élevé a été faite auprès de l'équipe Digitale.
+<u>Volet BI :</u> une première version (V1) de dashboard a été conçue et proposée à l'équipe d'Audit Interne. Cette version sert de base de discussion et doit maintenant être affinée selon les retours de l'équipe afin d'adapter plus précisément les graphiques à chaque rôle.
+
+<u>Volet IA :</u> le pipeline automatisé d'analyse des constats pour les associer aux chapitres de la norme EN9100 est prêt. Le seul blocage actuel vient de la limite du nombre de requêtes autorisées par notre clé API actuelle, ce qui empêche de faire tourner le pipeline sur tout l'historique d'audits. Pour débloquer la situation, une demande de clé API avec un quota plus élevé a été faite auprès de l'équipe Digitale.
 
 ## 4.4. Résumé de l'avancement à fin décembre 2026
 
 | Mission | Ce qui est déjà fait | Prochaine étape / Blocage actuel |
 |---|---|---|
-| Mission 1 (BMS Support) | Prototype complet sur Google Workspace actuellement en phase d'UAT auprès d'un échantillon de *Requesters* et de *BMS Administrators* | Intégration des retours UAT pertinents, réponse aux auteurs, tests fonctionnels puis mise en production (`DOMAIN`, Shared Drive) |
+| Mission 1 (BMS Support) | Prototype complet sur Google Workspace actuellement en phase d'UAT auprès d'un échantillon de demandeurs et d'administrateurs | Intégration des retours UAT pertinents, réponse aux auteurs, tests fonctionnels puis mise en production (`DOMAIN`, Shared Drive) |
 | Mission 2 (Chatbot BMS) | Premiers tests prometteurs d'une interface Apps Script connectée à l'API de DAISEI | Mise en place de nos propres *embeddings* et évaluation chiffrée des performances |
-| Mission 3 (Audit Interne) | V1 de dashboard proposée à l'équipe et pipeline d'analyse EN9100 prêt | Prise en compte des feedbacks sur le dashboard et attente d'une clé API avec plus de requêtes |
+| Mission 3 (Audit Interne) | V1 de dashboard proposée à l'équipe et pipeline d'analyse EN9100 prêt | Prise en compte des retours sur le dashboard et attente d'une clé API avec plus de requêtes |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble les fichiers Markdown de livrable-1/ et génère Livrable-1-Alex-Tsan.pdf."""
+"""Assemble les fichiers Markdown de livrable-1/ et génère Livrable-1-Alex-Tsan.pdf (style académique épuré monochrome)."""
 
 import html
 import os
@@ -30,22 +30,29 @@ def slugify(text: str) -> str:
 
 
 def inline_md(text: str) -> str:
-    """Convert inline Markdown (**bold**, *italic*, `code`) safely."""
-    # Protect inline code first
-    code_tokens = []
+    """Convert inline Markdown (**bold**, *italic*, `code`, <u>underline</u>) safely."""
+    tokens = []
 
     def repl_code(m):
-        idx = len(code_tokens)
-        code_tokens.append(f"<code>{html.escape(m.group(1))}</code>")
-        return f"\x00CODE{idx}\x00"
+        idx = len(tokens)
+        tokens.append(f"<code>{html.escape(m.group(1))}</code>")
+        return f"\x00TOK{idx}\x00"
+
+    def repl_underline(m):
+        idx = len(tokens)
+        inner = html.escape(m.group(1))
+        inner = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", inner)
+        tokens.append(f"<u>{inner}</u>")
+        return f"\x00TOK{idx}\x00"
 
     text = re.sub(r"`([^`]+)`", repl_code, text)
+    text = re.sub(r"<u>(.*?)</u>", repl_underline, text)
     text = html.escape(text)
     # Bold (allowing nested italic) then italic
     text = re.sub(r"\*\*((?:(?!\*\*).)+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
-    for idx, token in enumerate(code_tokens):
-        text = text.replace(f"\x00CODE{idx}\x00", token)
+    for idx, token in enumerate(tokens):
+        text = text.replace(f"\x00TOK{idx}\x00", token)
     return text
 
 
@@ -63,13 +70,11 @@ def md_to_html(md_text: str, toc: list, collect_toc: bool = True) -> str:
             i += 1
             continue
 
-        # Horizontal rule
         if re.match(r"^-{3,}$", stripped):
             out.append("<hr>")
             i += 1
             continue
 
-        # Raw div wrappers (from cover page if passed)
         if stripped.startswith("<div") or stripped == "</div>":
             out.append(stripped)
             i += 1
@@ -83,11 +88,11 @@ def md_to_html(md_text: str, toc: list, collect_toc: bool = True) -> str:
             while i < n and not lines[i].strip().startswith("```"):
                 block.append(lines[i])
                 i += 1
-            i += 1  # skip closing ```
+            i += 1
             code_body = "\n".join(block)
             if lang == "mermaid":
                 out.append(
-                    f'<div class="mermaid-card"><div class="mermaid">\n{html.escape(code_body)}\n</div></div>'
+                    f'<div class="mermaid-wrap"><div class="mermaid">\n{html.escape(code_body)}\n</div></div>'
                 )
             else:
                 out.append(f"<pre><code>{html.escape(code_body)}</code></pre>")
@@ -108,7 +113,7 @@ def md_to_html(md_text: str, toc: list, collect_toc: bool = True) -> str:
         # Markdown table
         if stripped.startswith("|") and i + 1 < n and re.match(r"^\|[\s:\-|]+\|$", lines[i + 1].strip()):
             headers = [c.strip() for c in stripped.strip("|").split("|")]
-            i += 2  # skip header and separator
+            i += 2
             rows = []
             while i < n and lines[i].strip().startswith("|"):
                 cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
@@ -137,7 +142,7 @@ def md_to_html(md_text: str, toc: list, collect_toc: bool = True) -> str:
             out.append("<ol>" + "".join(items) + "</ol>")
             continue
 
-        # Unordered list (fallback)
+        # Unordered list
         if re.match(r"^[*•]\s+", stripped):
             items = []
             while i < n and re.match(r"^[*•]\s+", lines[i].strip()):
@@ -147,7 +152,7 @@ def md_to_html(md_text: str, toc: list, collect_toc: bool = True) -> str:
             out.append("<ul>" + "".join(items) + "</ul>")
             continue
 
-        # Paragraph (collect consecutive non-special lines)
+        # Paragraph
         para_lines = [stripped]
         i += 1
         while i < n:
@@ -176,13 +181,11 @@ def parse_cover_and_abstract(cover_md: str):
     cover_part = parts[0].strip()
     resume_part = ("## Résumé\n" + parts[1].strip()) if len(parts) > 1 else ""
 
-    # Extract key fields from cover_part to build a polished academic cover page
     title_match = re.search(r"(?m)^#\s+(.*)$", cover_part)
     subtitle_match = re.search(r"(?m)^##\s+(.*)$", cover_part)
     author_match = re.search(r"Auteur\s*:\s*(.*)", cover_part)
     year_match = re.search(r"Année universitaire\s*:\s*(.*)", cover_part)
 
-    # Extract metadata table
     meta_rows = []
     for line in cover_part.splitlines():
         s = line.strip()
@@ -209,30 +212,30 @@ def parse_cover_and_abstract(cover_md: str):
       </div>
 
       <div class="cover-main">
-        <div class="cover-badge">Rapport intermédiaire d'alternance</div>
+        <div class="cover-kicker">Rapport intermédiaire d'alternance</div>
+        <hr class="cover-rule">
         <h1 class="cover-title">{inline_md(title)}</h1>
-        <div class="cover-accent"></div>
         <p class="cover-subtitle">{inline_md(subtitle)}</p>
+        <hr class="cover-rule">
+        <div class="cover-author">
+          <div>Auteur : {inline_md(author)}</div>
+          <div>Année universitaire : {inline_md(year)}</div>
+        </div>
       </div>
 
       <div class="cover-meta">
-        <div class="cover-author-block">
-          <div><span class="meta-label">Auteur</span><span class="meta-value">{inline_md(author)}</span></div>
-          <div><span class="meta-label">Année universitaire</span><span class="meta-value">{inline_md(year)}</span></div>
-        </div>
         <table class="cover-table">
           <tbody>{meta_html}</tbody>
         </table>
       </div>
 
       <div class="cover-footer">
-        Airbus Defence and Space · Business Management System (BMS) · Décembre 2026
+        Airbus Defence and Space · BMS et Audit Interne · Décembre 2026
       </div>
     </section>
     """
 
     resume_html = md_to_html(resume_part, [], collect_toc=False)
-    # Remove trailing <hr> from resume if present
     resume_html = re.sub(r"<hr>\s*$", "", resume_html.strip())
     return cover_html, resume_html
 
@@ -265,10 +268,11 @@ def build():
         )
     toc_html = f"""
     <section class="front-matter">
-      <div class="resume-box">
+      <div class="resume-section">
         {resume_html}
       </div>
-      <div class="toc-box">
+      <hr class="subtle-rule">
+      <div class="toc-section">
         <h2>Table des matières</h2>
         <ul class="toc-list">
           {"".join(toc_items)}
@@ -283,47 +287,31 @@ def build():
 <meta charset="utf-8">
 <title>Livrable 1 : Alex TSAN (M2 IAFA)</title>
 <style>
-  :root {{
-    --navy: #00205B;
-    --navy-light: #1e428a;
-    --accent: #0077b6;
-    --bg-soft: #f5f7fb;
-    --border: #d7dfec;
-    --text: #1c2430;
-    --muted: #526075;
-  }}
-
   @page {{
     size: A4;
-    margin: 16mm 15mm 16mm 15mm;
+    margin: 16mm 16mm 16mm 16mm;
     @top-left {{
-      content: "Livrable 1 · M2 IAFA · Université de Toulouse";
-      font-family: 'Lato', 'Noto Sans', sans-serif;
-      font-size: 7.5pt;
-      color: #6b788e;
-      border-bottom: 0.4pt solid #dce3ee;
-      padding-bottom: 3pt;
-      margin-bottom: 4pt;
+      content: "Livrable 1 · Alex TSAN";
+      font-family: 'Liberation Serif', 'DejaVu Serif', serif;
+      font-size: 8pt;
+      color: #666666;
     }}
     @top-right {{
-      content: "Alex TSAN · Airbus Defence and Space (BMS)";
-      font-family: 'Lato', 'Noto Sans', sans-serif;
-      font-size: 7.5pt;
-      color: #6b788e;
-      border-bottom: 0.4pt solid #dce3ee;
-      padding-bottom: 3pt;
-      margin-bottom: 4pt;
+      content: "Master 2 IAFA · Université de Toulouse";
+      font-family: 'Liberation Serif', 'DejaVu Serif', serif;
+      font-size: 8pt;
+      color: #666666;
     }}
     @bottom-center {{
-      content: "Page " counter(page) " / " counter(pages);
-      font-family: 'Lato', 'Noto Sans', sans-serif;
-      font-size: 8pt;
-      color: #526075;
+      content: counter(page) " / " counter(pages);
+      font-family: 'Liberation Serif', 'DejaVu Serif', serif;
+      font-size: 8.5pt;
+      color: #444444;
     }}
   }}
 
   @page :first {{
-    margin: 0;
+    margin: 20mm 20mm 20mm 20mm;
     @top-left {{ content: none; }}
     @top-right {{ content: none; }}
     @bottom-center {{ content: none; }}
@@ -332,161 +320,139 @@ def build():
   * {{ box-sizing: border-box; }}
 
   body {{
-    font-family: 'Lato', 'Noto Sans', 'Liberation Sans', sans-serif;
-    font-size: 9.2pt;
+    font-family: 'Liberation Serif', 'DejaVu Serif', Georgia, serif;
+    font-size: 9.5pt;
     line-height: 1.42;
-    color: var(--text);
+    color: #111111;
     margin: 0;
     padding: 0;
     text-align: justify;
     hyphens: auto;
   }}
 
-  /* Cover page */
+  /* Page de garde sobre */
   .cover-page {{
-    width: 210mm;
-    height: 297mm;
-    padding: 24mm 22mm 20mm 22mm;
+    min-height: 255mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: linear-gradient(180deg, #f7f9fd 0%, #ffffff 32%, #ffffff 100%);
-    border-top: 8mm solid var(--navy);
+    text-align: center;
     page-break-after: always;
-    text-align: left;
   }}
   .cover-top {{
-    border-bottom: 1pt solid var(--border);
-    padding-bottom: 12pt;
+    padding-top: 6mm;
   }}
   .cover-uni {{
     font-size: 13pt;
-    font-weight: 900;
-    letter-spacing: 1.4pt;
-    color: var(--navy);
+    font-weight: 700;
+    letter-spacing: 1pt;
+    color: #000000;
   }}
   .cover-prog {{
-    font-size: 10pt;
-    color: var(--text);
-    margin-top: 4pt;
+    font-size: 10.5pt;
+    color: #222222;
+    margin-top: 5pt;
   }}
   .cover-ue {{
-    font-size: 9.2pt;
-    color: var(--muted);
-    margin-top: 2pt;
+    font-size: 9.8pt;
+    color: #444444;
+    margin-top: 3pt;
   }}
   .cover-main {{
-    margin: 18pt 0;
+    margin: 14mm 0;
   }}
-  .cover-badge {{
-    display: inline-block;
-    background: var(--bg-soft);
-    color: var(--navy);
-    border: 0.8pt solid #c4d2ea;
-    border-radius: 3pt;
-    padding: 4pt 10pt;
-    font-size: 8.5pt;
-    font-weight: 700;
+  .cover-kicker {{
+    font-size: 9.5pt;
     text-transform: uppercase;
-    letter-spacing: 0.8pt;
-    margin-bottom: 12pt;
+    letter-spacing: 1.2pt;
+    color: #444444;
+    margin-bottom: 10pt;
+  }}
+  .cover-rule {{
+    border: none;
+    border-top: 0.8pt solid #222222;
+    margin: 12pt auto;
+    width: 100%;
   }}
   .cover-title {{
-    font-size: 28pt;
-    font-weight: 900;
-    color: var(--navy);
-    margin: 0 0 10pt 0;
-    letter-spacing: 0.5pt;
+    font-size: 22pt;
+    font-weight: 700;
+    color: #000000;
+    margin: 8pt 0 10pt 0;
     border: none;
     padding: 0;
-  }}
-  .cover-accent {{
-    width: 64pt;
-    height: 3.5pt;
-    background: var(--accent);
-    margin-bottom: 14pt;
+    text-align: center;
   }}
   .cover-subtitle {{
-    font-size: 13.5pt;
+    font-size: 12.5pt;
     line-height: 1.45;
-    font-weight: 600;
-    color: #24344d;
-    margin: 0;
-    text-align: left;
+    font-weight: 400;
+    color: #1a1a1a;
+    margin: 0 0 8pt 0;
+    text-align: center;
   }}
-  .cover-author-block {{
-    display: flex;
-    justify-content: space-between;
-    background: var(--navy);
-    color: #ffffff;
-    padding: 12pt 16pt;
-    border-radius: 4pt;
-    margin-bottom: 14pt;
+  .cover-author {{
+    margin-top: 14pt;
+    font-size: 10.5pt;
+    line-height: 1.6;
+    color: #111111;
   }}
-  .cover-author-block .meta-label {{
-    display: block;
-    font-size: 7.5pt;
-    text-transform: uppercase;
-    letter-spacing: 0.7pt;
-    color: #b7c9e8;
-  }}
-  .cover-author-block .meta-value {{
-    font-size: 11pt;
-    font-weight: 700;
+  .cover-meta {{
+    margin: 4mm auto;
+    width: 88%;
   }}
   .cover-table {{
     width: 100%;
     border-collapse: collapse;
     font-size: 9.5pt;
+    border-top: 1pt solid #222222;
+    border-bottom: 1pt solid #222222;
   }}
   .cover-table th, .cover-table td {{
-    padding: 7.5pt 10pt;
-    border: 0.6pt solid var(--border);
+    padding: 6.5pt 8pt;
+    border-bottom: 0.4pt solid #d0d0d0;
     text-align: left;
   }}
+  .cover-table tr:last-child th,
+  .cover-table tr:last-child td {{
+    border-bottom: none;
+  }}
   .cover-table th {{
-    width: 34%;
-    background: var(--bg-soft);
-    color: var(--navy);
+    width: 36%;
     font-weight: 700;
+    color: #111111;
+    background: transparent;
   }}
   .cover-footer {{
-    font-size: 8.5pt;
-    color: var(--muted);
-    border-top: 0.8pt solid var(--border);
-    padding-top: 10pt;
-    text-align: center;
+    font-size: 9pt;
+    color: #555555;
+    padding-bottom: 2mm;
   }}
 
-  /* Front matter (Résumé + TOC) */
+  /* Résumé + Table des matières */
   .front-matter {{
     page-break-after: always;
   }}
-  .resume-box {{
-    background: var(--bg-soft);
-    border-left: 3pt solid var(--navy);
-    padding: 8pt 12pt;
-    border-radius: 0 4pt 4pt 0;
-    margin-bottom: 12pt;
-  }}
-  .resume-box h2 {{
+  .resume-section h2 {{
     margin-top: 0;
-    margin-bottom: 4pt;
-    font-size: 11.2pt;
+    margin-bottom: 6pt;
+    font-size: 12pt;
+    color: #000000;
+  }}
+  .resume-section p {{
+    font-size: 8.8pt;
+    line-height: 1.35;
+    margin: 0 0 4.5pt 0;
+  }}
+  .subtle-rule {{
     border: none;
-    padding: 0;
+    border-top: 0.6pt solid #cccccc;
+    margin: 9pt 0;
   }}
-  .resume-box p {{
-    font-size: 8.6pt;
-    line-height: 1.36;
-    margin: 4pt 0;
-  }}
-  .toc-box h2 {{
-    font-size: 11.8pt;
-    color: var(--navy);
-    border-bottom: 1.2pt solid var(--navy);
-    padding-bottom: 3pt;
-    margin: 4pt 0 6pt 0;
+  .toc-section h2 {{
+    font-size: 11.5pt;
+    color: #000000;
+    margin: 0 0 5pt 0;
   }}
   .toc-list {{
     list-style: none;
@@ -494,88 +460,89 @@ def build():
     margin: 0;
   }}
   .toc-list li {{
-    margin: 1.4pt 0;
-    line-height: 1.3;
+    margin: 1pt 0;
+    line-height: 1.28;
   }}
   .toc-list a {{
     text-decoration: none;
-    color: var(--text);
+    color: #111111;
   }}
   .toc-l1 {{
     font-weight: 700;
-    font-size: 9pt;
-    color: var(--navy);
-    margin-top: 4.5pt !important;
-  }}
-  .toc-l1 a {{
-    color: var(--navy);
+    font-size: 9.1pt;
+    margin-top: 4pt !important;
   }}
   .toc-l2 {{
     padding-left: 14pt;
-    font-size: 8.3pt;
-    color: var(--muted);
+    font-size: 8.5pt;
+    color: #333333;
   }}
 
-  /* Report sections */
+  /* Corps du rapport */
   .section-break {{
     page-break-before: always;
   }}
   .report-section + .report-section:not(.section-break) {{
-    margin-top: 16pt;
+    margin-top: 18pt;
   }}
   h1 {{
     font-size: 14.5pt;
-    font-weight: 900;
-    color: var(--navy);
-    border-bottom: 1.4pt solid var(--navy);
+    font-weight: 700;
+    color: #000000;
+    border-bottom: 0.8pt solid #333333;
     padding-bottom: 3pt;
     margin: 0 0 8pt 0;
     break-after: avoid;
     text-align: left;
   }}
   h2 {{
-    font-size: 11.2pt;
+    font-size: 11.4pt;
     font-weight: 700;
-    color: var(--navy-light);
-    margin: 11pt 0 5pt 0;
+    color: #111111;
+    margin: 12pt 0 5pt 0;
     break-after: avoid;
     text-align: left;
   }}
   h3 {{
-    font-size: 9.9pt;
+    font-size: 10.2pt;
     font-weight: 700;
-    color: #2c3e55;
-    margin: 8pt 0 3.5pt 0;
+    color: #222222;
+    margin: 9pt 0 3.5pt 0;
     break-after: avoid;
     text-align: left;
   }}
   p {{
-    margin: 0 0 5.5pt 0;
+    margin: 0 0 6pt 0;
     orphans: 3;
     widows: 3;
   }}
   ol, ul {{
-    margin: 3pt 0 6.5pt 0;
-    padding-left: 15pt;
+    margin: 3pt 0 7pt 0;
+    padding-left: 16pt;
   }}
   li {{
     margin-bottom: 3pt;
   }}
+  u {{
+    text-decoration: underline;
+    text-underline-offset: 2pt;
+    text-decoration-thickness: 0.6pt;
+  }}
   code {{
     font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 8.4pt;
-    background: #eef2f8;
-    color: #0b2d63;
-    padding: 1pt 3.5pt;
-    border-radius: 2.5pt;
+    font-size: 8.3pt;
+    background: #f3f3f3;
+    color: #111111;
+    padding: 0.5pt 3pt;
+    border-radius: 2pt;
   }}
   hr {{
     border: none;
-    border-top: 0.6pt solid var(--border);
+    border-top: 0.5pt solid #cccccc;
     margin: 10pt 0;
   }}
 
-  /* Tables */
+  /* Tableaux style booktabs (académique sobre) */
   .table-wrap {{
     margin: 9pt 0 11pt 0;
     break-inside: avoid;
@@ -583,41 +550,40 @@ def build():
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 8.4pt;
-    line-height: 1.35;
+    font-size: 8.6pt;
+    line-height: 1.36;
     text-align: left;
+    border-top: 1pt solid #111111;
+    border-bottom: 1pt solid #111111;
   }}
   thead th {{
-    background: var(--navy);
-    color: #ffffff;
+    background: #f5f5f5;
+    color: #000000;
     font-weight: 700;
-    padding: 5.5pt 7pt;
-    border: 0.5pt solid var(--navy);
+    padding: 5pt 6.5pt;
+    border-bottom: 0.8pt solid #222222;
   }}
   tbody td {{
-    padding: 5pt 7pt;
-    border: 0.5pt solid var(--border);
+    padding: 4.5pt 6.5pt;
+    border-bottom: 0.4pt solid #dcdcdc;
     vertical-align: top;
   }}
-  tbody tr:nth-child(even) {{
-    background: #f8fafd;
+  tbody tr:last-child td {{
+    border-bottom: none;
   }}
 
-  /* Mermaid diagrams */
-  .mermaid-card {{
-    margin: 7pt 0 9pt 0;
-    padding: 6pt 8pt;
-    background: #fafcff;
-    border: 0.7pt solid var(--border);
-    border-radius: 4pt;
+  /* Diagrammes Mermaid monochromes sans fioriture */
+  .mermaid-wrap {{
+    margin: 8pt 0 10pt 0;
+    padding: 4pt 0;
     text-align: center;
     break-inside: avoid;
   }}
   .mermaid svg {{
     max-width: 100% !important;
-    max-height: 98mm !important;
+    max-height: 92mm !important;
     height: auto !important;
-    font-family: 'Lato', 'Noto Sans', sans-serif !important;
+    font-family: 'Liberation Sans', 'Lato', sans-serif !important;
   }}
 </style>
 </head>
@@ -634,16 +600,18 @@ def build():
     flowchart: {{
       useMaxWidth: true,
       htmlLabels: true,
-      curve: 'basis'
+      curve: 'linear'
     }},
     themeVariables: {{
-      primaryColor: '#eef3fb',
-      primaryTextColor: '#132644',
-      primaryBorderColor: '#00205B',
-      lineColor: '#36588c',
-      secondaryColor: '#f5f8fd',
+      primaryColor: '#ffffff',
+      primaryTextColor: '#111111',
+      primaryBorderColor: '#333333',
+      lineColor: '#333333',
+      secondaryColor: '#f7f7f7',
       tertiaryColor: '#ffffff',
-      fontFamily: 'Lato, Noto Sans, sans-serif',
+      clusterBkg: '#fafafa',
+      clusterBorder: '#666666',
+      fontFamily: 'Liberation Sans, Lato, sans-serif',
       fontSize: '12px'
     }}
   }});
@@ -668,7 +636,7 @@ def build():
             f"--print-to-pdf={OUTPUT_PDF}",
             f"file://{tmp_html}",
         ]
-        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        subprocess.run(cmd, capture_output=True, text=True, check=True)
         print(f"Markdown assemblé : {OUTPUT_MD}")
         print(f"PDF généré : {OUTPUT_PDF} ({OUTPUT_PDF.stat().st_size // 1024} Ko)")
     finally:

@@ -162,3 +162,67 @@ Réponds toujours avec ces **5 tirets** dans l'ordre :
 👉 **Deux réflexes en or** :
 - **Trésor trop petit** *(ex. $+1$ alors que chaque pas coûte $-1$)* $\implies$ un trajet de 6 pas rapporte $-5 + 1 = -4 < 0$ : l'agent est **découragé d'y aller** ! Il faut un bonus **nettement plus grand** que le coût du trajet (ex. $+20$ ou $+100$).
 - **Trous à $0$ ou $-1$** $\implies$ comme un trou arrête l'épisode, l'agent risque de **se jeter volontairement dans le trou le plus proche** pour arrêter de payer $-1$ à chaque pas ! Il faut une **grosse pénalité** sur les trous (ex. $-10$ ou $-100$).
+
+---
+
+## 📝 Modèles de rédaction type examen *(à recopier et remplir sur ta copie)*
+
+Remplace simplement les `[...]` par les états, actions et valeurs de ton nouvel exercice !
+
+### Modèle A — Lire la politique optimale $\pi^*$ dans une table $Q$
+> Dans chaque état $s$, on choisit l'action qui maximise $Q(s, a)$, soit $\pi^*(s) = \arg\max_{a \in A(s)} Q(s, a)$ :
+> $$\pi^*(s_1) = [\dots], \qquad \pi^*(s_2) = [\dots], \qquad \dots$$
+
+### Modèle B — Q-learning déterministe SANS rétropropagation
+> On applique séquentiellement $Q(s, a) \leftarrow r + \gamma \max_{a' \in A(s')} Q(s', a')$ avec $\gamma = [\dots]$, en partant de $s = [\dots]$ *(et en utilisant à chaque étape la table $Q$ déjà mise à jour)* :
+> - **Étape 1** : $(s_0, a_0) \xrightarrow{r = [\dots]} s_1 \implies Q(s_0, a_0) \leftarrow [\dots] + [\dots] \times \max([\dots]) = \mathbf{[\dots]}$
+> - **Étape 2** : $(s_1, a_1) \xrightarrow{r = [\dots]} s_2 \implies Q(s_1, a_1) \leftarrow [\dots] + [\dots] \times \max([\dots]) = \mathbf{[\dots]}$
+> - *(Continuer pour toute la séquence ; si $s'$ est terminal, préciser « $s'$ est terminal donc $\max Q(s', \cdot) = 0$ » ; si variante stochastique avec $\alpha$, ajouter « puis $Q(s,a) \leftarrow (1-\alpha)Q_{\text{ancien}} + \alpha \times \text{cible}$ ».)*
+>
+> **Table $Q$ mise à jour** *(recopier le tableau entier en soulignant/encadrant les cases modifiées)* :
+>
+> | $Q(s, a)$ | $s_1$ | $s_2$ | $\dots$ |
+> | :--- | :-: | :-: | :-: |
+> | **a** | $[\dots]$ | $[\dots]$ | $\dots$ |
+> | **b** | $[\dots]$ | $[\dots]$ | $\dots$ |
+
+### Modèle C — Q-learning AVEC rétropropagation
+> Les transitions de l'épisode sont : $T_1 = (s_0, a_0, r_0, s_1)$, $\dots$, $T_k = (s_{k-1}, a_{k-1}, r_{k-1}, s_k)$.  
+> On met à jour la table $Q$ **à la fin de l'épisode, en sens inverse** (de $T_k$ jusqu'à $T_1$) avec $\gamma = [\dots]$ :
+> - **Depuis $T_k$** : $(s_{k-1}, a_{k-1}) \xrightarrow{r_{k-1}} s_k \implies Q(s_{k-1}, a_{k-1}) \leftarrow [\dots] + [\dots] \times [\dots] = \mathbf{[\dots]}$
+> - **Depuis $T_{k-1}$** : $(s_{k-2}, a_{k-2}) \xrightarrow{r_{k-2}} s_{k-1} \implies Q(s_{k-2}, a_{k-2}) \leftarrow [\dots] + [\dots] \times \max([\dots]) = \mathbf{[\dots]}$
+> - *(Remonter ainsi jusqu'à $T_1$, puis conclure avec les nouvelles valeurs de $Q$ et la politique optimale.)*
+
+### Modèle D — Value Iteration synchrone *(TD 2 Ex 1)*
+> On initialise $R^{(0)}(s) = 0$ pour tout $s$, puis à chaque itération $k$ on calcule $Q^{(k)}(s, a) = r(s, a) + \gamma\,R^{(k-1)}(\delta(s, a))$ (à partir de la ligne $R^{(k-1)}$ juste au-dessus) et $R^{(k)}(s) = \max_a Q^{(k)}(s, a)$ :
+>
+> | Étape | $s_1$ | $s_2 : a_1$ \| $a_2$ | $\dots$ |
+> | :--- | :-: | :-: | :-: |
+> | **$R^{(0)}$** | $0$ | $0$ | $\dots$ |
+> | **$Q^{(1)}$** | $[\dots]$ | $[\dots]$ \| $[\dots]$ | $\dots$ |
+> | **$R^{(1)}$** | $[\dots]$ | $[\dots]$ | $\dots$ |
+> | **$Q^{(2)}$** | $[\dots]$ | $[\dots]$ \| $[\dots]$ | $\dots$ |
+> | **$R^{(2)}$** | $[\dots]$ | $[\dots]$ | $\dots$ |
+>
+> *(Détailler 2–3 calculs clés sous le tableau.)*  
+> **Conclusion** : comme $R^{(k)} = R^{(k-1)}$, l'algorithme a convergé. En lisant l'action maximale de chaque état sur la **dernière ligne $Q$**, la politique optimale est $\pi^*(s_1) = [\dots]$, $\pi^*(s_2) = [\dots]$, $\dots$
+
+### Modèle E — Évaluation par Bellman + 1 étape de Policy Iteration
+> **1. Évaluation de la politique courante $\pi$ (équations de Bellman)** :  
+> Pour chaque état $s$, on écrit $R(\pi, s) = r(s, \pi(s)) + \gamma\,R(\pi, \delta(s, \pi(s)))$ :
+> $$\begin{cases} R(s_1) = [\dots] + \gamma\,R([\dots]) \\ R(s_2) = [\dots] + \gamma\,R([\dots]) \\ \dots \end{cases}$$
+> On résout d'abord le cycle par substitution, puis on en déduit tous les $R(\pi, s)$.
+>
+> **2. Amélioration (calcul de $Q(\pi, s, a)$ pour toutes les actions)** :  
+> Pour chaque état $s$ et chaque action $a \in A(s)$, on calcule $Q(\pi, s, a) = r(s, a) + \gamma\,R(\pi, s')$ :
+> - État $s_1$ : action $a \to [\dots]$, action $b \to [\dots]$ $\implies \pi'(s_1) = [\dots]$.
+> - *(Faire de même pour chaque état.)*
+>
+> **Conclusion** : la politique change pour le(s) état(s) $[\dots]$ et devient $\pi' = ([\dots])$.
+
+### Modèle F — Poser un problème en RL *(CartPole, Labyrinthe, Taxi…)*
+> - **États $S$** : un état est défini par $[\dots]$ *(préciser les valeurs possibles, discret/continu, et justifier que c'est markovien — ex. inclure les vitesses si physique)*.
+> - **Actions $A(s)$** : les actions possibles sont $\{[\dots]\}$.
+> - **Récompenses $r(s, a)$** : $[\dots]$ *(justifier en 1 phrase comment cela pousse l'agent vers l'objectif)*.
+> - **Environnement déterministe ?** : Oui/Non, car $[\dots]$.
+> - **Conditions de fin d'épisode** : succès ($[\dots]$), échec ($[\dots]$), ou limite maximale de temps $T_{\max}$.
